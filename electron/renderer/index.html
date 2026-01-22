@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'">
+  <title>Geodo</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+      color: #fff;
+      height: 100vh;
+      overflow: hidden;
+      -webkit-app-region: drag;
+    }
+
+    .container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+      padding: 40px 20px 20px;
+      -webkit-app-region: no-drag;
+    }
+
+    .logo {
+      font-size: 32px;
+      font-weight: bold;
+      margin-bottom: 8px;
+      background: linear-gradient(90deg, #00d9ff, #00ff88);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .subtitle {
+      font-size: 14px;
+      color: #8892b0;
+      margin-bottom: 40px;
+    }
+
+    .status {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 20px;
+      font-size: 14px;
+      color: #8892b0;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #4a5568;
+    }
+
+    .status-dot.recording {
+      background: #ff4444;
+      animation: pulse 1s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+
+    .timer {
+      font-family: 'SF Mono', 'Menlo', monospace;
+      font-size: 48px;
+      font-weight: 300;
+      margin-bottom: 30px;
+      color: #00d9ff;
+    }
+
+    .btn {
+      padding: 16px 48px;
+      font-size: 16px;
+      font-weight: 600;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s;
+      -webkit-app-region: no-drag;
+    }
+
+    .btn-start {
+      background: linear-gradient(90deg, #00d9ff, #00ff88);
+      color: #1a1a2e;
+    }
+
+    .btn-start:hover {
+      transform: scale(1.05);
+      box-shadow: 0 4px 20px rgba(0, 217, 255, 0.4);
+    }
+
+    .btn-stop {
+      background: #ff4444;
+      color: #fff;
+    }
+
+    .btn-stop:hover {
+      transform: scale(1.05);
+      box-shadow: 0 4px 20px rgba(255, 68, 68, 0.4);
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .session-info {
+      margin-top: 20px;
+      padding: 16px;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 8px;
+      width: 100%;
+      max-width: 300px;
+    }
+
+    .session-info h3 {
+      font-size: 14px;
+      color: #00ff88;
+      margin-bottom: 8px;
+    }
+
+    .session-info p {
+      font-size: 13px;
+      color: #8892b0;
+      margin: 4px 0;
+    }
+
+    .session-info span {
+      color: #fff;
+    }
+
+    .action-buttons {
+      display: flex;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .btn-small {
+      padding: 8px 16px;
+      font-size: 12px;
+      font-weight: 600;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-analyze {
+      background: #00d9ff;
+      color: #1a1a2e;
+    }
+
+    .btn-execute {
+      background: #00ff88;
+      color: #1a1a2e;
+    }
+
+    .btn-small:hover {
+      transform: scale(1.05);
+    }
+
+    .workflow-info {
+      margin-top: 12px;
+      padding: 12px;
+      background: rgba(0, 217, 255, 0.1);
+      border-radius: 6px;
+      border-left: 3px solid #00d9ff;
+    }
+
+    .workflow-info h4 {
+      font-size: 13px;
+      color: #00d9ff;
+      margin-bottom: 4px;
+    }
+
+    .workflow-info p {
+      font-size: 12px;
+      color: #8892b0;
+    }
+
+    .hint {
+      position: absolute;
+      bottom: 20px;
+      font-size: 11px;
+      color: #4a5568;
+    }
+
+    .error {
+      color: #ff4444;
+      font-size: 13px;
+      margin-top: 10px;
+    }
+
+    .success {
+      color: #00ff88;
+      font-size: 13px;
+      margin-top: 10px;
+    }
+
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="logo">Geodo</div>
+    <div class="subtitle">Watch. Learn. Do.</div>
+
+    <div class="status">
+      <div class="status-dot" id="statusDot"></div>
+      <span id="statusText">Ready to record</span>
+    </div>
+
+    <div class="timer" id="timer">00:00</div>
+
+    <button class="btn btn-start" id="startBtn">Start Recording</button>
+    <button class="btn btn-stop hidden" id="stopBtn">Stop Recording</button>
+
+    <div class="error hidden" id="error"></div>
+
+    <div class="session-info hidden" id="sessionInfo">
+      <h3>Last Session</h3>
+      <p>Duration: <span id="sessionDuration">-</span></p>
+      <p>Events: <span id="sessionEvents">-</span></p>
+      <div class="action-buttons">
+        <button class="btn-small btn-analyze" id="analyzeBtn">Analyze</button>
+        <button class="btn-small btn-execute hidden" id="executeBtn">Execute</button>
+      </div>
+      <div class="workflow-info hidden" id="workflowInfo">
+        <h4 id="workflowName">-</h4>
+        <p id="workflowDesc">-</p>
+        <p>Steps: <span id="workflowSteps">-</span></p>
+      </div>
+    </div>
+
+    <div class="success hidden" id="success"></div>
+
+    <div class="hint">Press ⌘⇧Esc to stop recording anytime</div>
+  </div>
+
+  <script>
+    // UI Elements
+    const statusDot = document.getElementById('statusDot');
+    const statusText = document.getElementById('statusText');
+    const timer = document.getElementById('timer');
+    const startBtn = document.getElementById('startBtn');
+    const stopBtn = document.getElementById('stopBtn');
+    const errorEl = document.getElementById('error');
+    const successEl = document.getElementById('success');
+    const sessionInfo = document.getElementById('sessionInfo');
+    const sessionDuration = document.getElementById('sessionDuration');
+    const sessionEvents = document.getElementById('sessionEvents');
+    const analyzeBtn = document.getElementById('analyzeBtn');
+    const executeBtn = document.getElementById('executeBtn');
+    const workflowInfo = document.getElementById('workflowInfo');
+    const workflowName = document.getElementById('workflowName');
+    const workflowDesc = document.getElementById('workflowDesc');
+    const workflowSteps = document.getElementById('workflowSteps');
+
+    // State
+    let isRecording = false;
+    let startTime = 0;
+    let timerInterval = null;
+    let lastSessionId = null;
+    let currentWorkflowId = null;
+
+    // Format time as MM:SS
+    function formatTime(ms) {
+      const seconds = Math.floor(ms / 1000);
+      const mins = Math.floor(seconds / 60);
+      const secs = seconds % 60;
+      return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+    }
+
+    // Update timer display
+    function updateTimer() {
+      if (isRecording) {
+        const elapsed = Date.now() - startTime;
+        timer.textContent = formatTime(elapsed);
+      }
+    }
+
+    // Show error
+    function showError(message) {
+      errorEl.textContent = message;
+      errorEl.classList.remove('hidden');
+      setTimeout(() => errorEl.classList.add('hidden'), 5000);
+    }
+
+    // Update UI state
+    function updateUI(recording) {
+      isRecording = recording;
+
+      if (recording) {
+        statusDot.classList.add('recording');
+        statusText.textContent = 'Recording...';
+        startBtn.classList.add('hidden');
+        stopBtn.classList.remove('hidden');
+        sessionInfo.classList.add('hidden');
+
+        startTime = Date.now();
+        timerInterval = setInterval(updateTimer, 100);
+      } else {
+        statusDot.classList.remove('recording');
+        statusText.textContent = 'Ready to record';
+        startBtn.classList.remove('hidden');
+        stopBtn.classList.add('hidden');
+
+        if (timerInterval) {
+          clearInterval(timerInterval);
+          timerInterval = null;
+        }
+      }
+    }
+
+    // Start recording
+    async function startRecording() {
+      try {
+        startBtn.disabled = true;
+        const result = await window.geodo.startRecording({ fps: 1 });
+        updateUI(true);
+      } catch (err) {
+        showError('Failed to start recording: ' + err.message);
+        startBtn.disabled = false;
+      }
+    }
+
+    // Stop recording
+    async function stopRecording() {
+      try {
+        stopBtn.disabled = true;
+        const result = await window.geodo.stopRecording();
+        updateUI(false);
+
+        // Store session ID
+        lastSessionId = result.session_id;
+        currentWorkflowId = null;
+
+        // Show session info
+        sessionDuration.textContent = formatTime(result.duration_ms);
+        sessionEvents.textContent = result.event_count;
+        sessionInfo.classList.remove('hidden');
+        workflowInfo.classList.add('hidden');
+        executeBtn.classList.add('hidden');
+        analyzeBtn.classList.remove('hidden');
+      } catch (err) {
+        showError('Failed to stop recording: ' + err.message);
+      } finally {
+        stopBtn.disabled = false;
+        startBtn.disabled = false;
+      }
+    }
+
+    // Show success message
+    function showSuccess(message) {
+      successEl.textContent = message;
+      successEl.classList.remove('hidden');
+      setTimeout(() => successEl.classList.add('hidden'), 5000);
+    }
+
+    // Analyze session
+    async function analyzeSession() {
+      if (!lastSessionId) {
+        showError('No session to analyze');
+        return;
+      }
+
+      try {
+        analyzeBtn.disabled = true;
+        analyzeBtn.textContent = 'Analyzing...';
+        statusText.textContent = 'Analyzing with Claude...';
+
+        const result = await window.geodo.analyzeSession(lastSessionId);
+
+        currentWorkflowId = result.workflow_id;
+        workflowName.textContent = result.name;
+        workflowDesc.textContent = result.description;
+        workflowSteps.textContent = result.steps_count;
+        workflowInfo.classList.remove('hidden');
+        executeBtn.classList.remove('hidden');
+        statusText.textContent = 'Workflow ready';
+
+        showSuccess('Workflow generated successfully!');
+      } catch (err) {
+        showError('Analysis failed: ' + err.message);
+      } finally {
+        analyzeBtn.disabled = false;
+        analyzeBtn.textContent = 'Analyze';
+      }
+    }
+
+    // Execute workflow
+    async function executeWorkflow() {
+      if (!currentWorkflowId) {
+        showError('No workflow to execute');
+        return;
+      }
+
+      try {
+        executeBtn.disabled = true;
+        executeBtn.textContent = 'Running...';
+        statusText.textContent = 'Executing workflow...';
+
+        const result = await window.geodo.executeWorkflow(currentWorkflowId);
+
+        if (result.success) {
+          showSuccess(`Workflow completed! ${result.steps_completed} steps executed.`);
+        } else {
+          showError(`Execution failed: ${result.error || 'Unknown error'}`);
+        }
+        statusText.textContent = 'Ready to record';
+      } catch (err) {
+        showError('Execution failed: ' + err.message);
+      } finally {
+        executeBtn.disabled = false;
+        executeBtn.textContent = 'Execute';
+      }
+    }
+
+    // Event listeners
+    startBtn.addEventListener('click', startRecording);
+    stopBtn.addEventListener('click', stopRecording);
+    analyzeBtn.addEventListener('click', analyzeSession);
+    executeBtn.addEventListener('click', executeWorkflow);
+
+    // Listen for panic button
+    window.geodo.onRecordingStopped(() => {
+      updateUI(false);
+    });
+
+    // Check initial status
+    window.geodo.getStatus().then(status => {
+      if (status.recording) {
+        updateUI(true);
+      }
+      if (!status.accessibility_permission) {
+        showError('Accessibility permission required. Grant in System Preferences.');
+      }
+    }).catch(err => {
+      showError('Failed to connect to backend');
+    });
+  </script>
+</body>
+</html>

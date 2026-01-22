@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "geodo"
+version = "0.1.0"
+description = "Watch, Learn, Do - Desktop automation via Learning from Demonstration"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "mss>=9.0.0",
+    "pynput>=1.7.6",
+    "pyobjc-framework-Cocoa>=10.0",
+    "pyobjc-framework-Quartz>=10.0",
+    "fastapi>=0.109.0",
+    "uvicorn>=0.27.0",
+    "anthropic>=0.18.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.0.0",
+    "black>=23.0.0",
+    "ruff>=0.1.0",
+]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["recorder*", "engine*", "agent*"]

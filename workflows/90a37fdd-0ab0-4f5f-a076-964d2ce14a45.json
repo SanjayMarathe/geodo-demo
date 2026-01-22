@@ -1,0 +1,84 @@
+{
+  "name": "Copy Data from Google Docs to Google Sheets",
+  "description": "Copies numeric values from multiple locations in a Google Docs document and pastes them into a Google Sheets spreadsheet",
+  "steps": [
+    {
+      "action": "click",
+      "target": "first number value in Google Docs document",
+      "app_context": "Google Chrome - Google Docs"
+    },
+    {
+      "action": "click",
+      "target": "same number value to select it",
+      "app_context": "Google Chrome - Google Docs"
+    },
+    {
+      "action": "type",
+      "target": "selected text",
+      "value": "cmd+c",
+      "app_context": "Google Chrome - Google Docs"
+    },
+    {
+      "action": "click",
+      "target": "Google Sheets tab in browser",
+      "app_context": "Google Chrome"
+    },
+    {
+      "action": "type",
+      "target": "active spreadsheet cell",
+      "value": "cmd+v",
+      "app_context": "Google Chrome - Google Sheets"
+    },
+    {
+      "action": "click",
+      "target": "Google Docs tab in browser",
+      "app_context": "Google Chrome"
+    },
+    {
+      "action": "click",
+      "target": "second number value in Google Docs document",
+      "app_context": "Google Chrome - Google Docs"
+    },
+    {
+      "action": "click",
+      "target": "same number value to select it",
+      "app_context": "Google Chrome - Google Docs"
+    },
+    {
+      "action": "type",
+      "target": "selected text",
+      "value": "cmd+c",
+      "app_context": "Google Chrome - Google Docs"
+    },
+    {
+      "action": "click",
+      "target": "Google Sheets tab in browser",
+      "app_context": "Google Chrome"
+    },
+    {
+      "action": "click",
+      "target": "next available cell in spreadsheet",
+      "app_context": "Google Chrome - Google Sheets"
+    },
+    {
+      "action": "type",
+      "target": "active spreadsheet cell",
+      "value": "cmd+v",
+      "app_context": "Google Chrome - Google Sheets"
+    }
+  ],
+  "patterns": {
+    "type": "for_each",
+    "variable": "data values to copy",
+    "source": "multiple locations in Google Docs document"
+  },
+  "stop_conditions": [
+    {
+      "type": "count",
+      "value": "2"
+    }
+  ],
+  "workflow_id": "90a37fdd-0ab0-4f5f-a076-964d2ce14a45",
+  "created_at": "2026-01-22T02:19:45.057171Z",
+  "source_session": "d5f1e2c2-eddb-4f5e-9cdc-606c8c730d6f"
+}

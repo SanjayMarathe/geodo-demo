@@ -1,0 +1,107 @@
+{
+  "name": "Copy Data from Google Docs to Google Sheets",
+  "description": "Copy the value '10' from a Google Docs document and paste it multiple times into consecutive cells in column A of a Google Sheets spreadsheet",
+  "steps": [
+    {
+      "action": "click",
+      "target": "document content area in Google Docs",
+      "app_context": "Google Chrome - Google Docs"
+    },
+    {
+      "action": "click",
+      "target": "the value '10' in the document",
+      "app_context": "Google Chrome - Google Docs"
+    },
+    {
+      "action": "type",
+      "target": "keyboard shortcut",
+      "value": "cmd+c",
+      "app_context": "Google Chrome - Google Docs"
+    },
+    {
+      "action": "click",
+      "target": "Google Sheets tab",
+      "app_context": "Google Chrome"
+    },
+    {
+      "action": "type",
+      "target": "keyboard shortcut",
+      "value": "cmd+v",
+      "app_context": "Google Chrome - Google Sheets"
+    },
+    {
+      "action": "type",
+      "target": "keyboard shortcut",
+      "value": "down",
+      "app_context": "Google Chrome - Google Sheets"
+    },
+    {
+      "action": "type",
+      "target": "keyboard shortcut",
+      "value": "cmd+v",
+      "app_context": "Google Chrome - Google Sheets"
+    },
+    {
+      "action": "type",
+      "target": "keyboard shortcut",
+      "value": "down",
+      "app_context": "Google Chrome - Google Sheets"
+    },
+    {
+      "action": "type",
+      "target": "keyboard shortcut",
+      "value": "cmd+v",
+      "app_context": "Google Chrome - Google Sheets"
+    },
+    {
+      "action": "type",
+      "target": "keyboard shortcut",
+      "value": "down",
+      "app_context": "Google Chrome - Google Sheets"
+    },
+    {
+      "action": "type",
+      "target": "keyboard shortcut",
+      "value": "cmd+v",
+      "app_context": "Google Chrome - Google Sheets"
+    },
+    {
+      "action": "type",
+      "target": "keyboard shortcut",
+      "value": "down",
+      "app_context": "Google Chrome - Google Sheets"
+    },
+    {
+      "action": "type",
+      "target": "keyboard shortcut",
+      "value": "cmd+v",
+      "app_context": "Google Chrome - Google Sheets"
+    },
+    {
+      "action": "type",
+      "target": "keyboard shortcut",
+      "value": "down",
+      "app_context": "Google Chrome - Google Sheets"
+    },
+    {
+      "action": "type",
+      "target": "keyboard shortcut",
+      "value": "cmd+v",
+      "app_context": "Google Chrome - Google Sheets"
+    }
+  ],
+  "patterns": {
+    "type": "for_each",
+    "variable": "cell position in column A",
+    "source": "sequential rows (A1, A2, A3, A4, A5, A6)"
+  },
+  "stop_conditions": [
+    {
+      "type": "count",
+      "value": "6"
+    }
+  ],
+  "workflow_id": "aff48bda-f188-4660-9904-db6822aa60c7",
+  "created_at": "2026-01-22T02:33:22.972334Z",
+  "source_session": "7e50a81b-c45f-4eaa-97c9-673293fa9bd1"
+}

@@ -1,0 +1,57 @@
+{
+  "name": "Copy Data from Google Docs to Google Sheets",
+  "description": "Repeatedly copies values from a Google Docs document and pastes them into sequential cells in a Google Sheets spreadsheet",
+  "steps": [
+    {
+      "action": "click",
+      "target": "value in Google Docs document",
+      "app_context": "Google Docs"
+    },
+    {
+      "action": "click",
+      "target": "value in Google Docs document",
+      "app_context": "Google Docs"
+    },
+    {
+      "action": "keypress",
+      "target": "copy command",
+      "value": "cmd+c",
+      "app_context": "Google Docs"
+    },
+    {
+      "action": "click",
+      "target": "Google Sheets tab",
+      "app_context": "Chrome Browser"
+    },
+    {
+      "action": "click",
+      "target": "next cell in column A",
+      "app_context": "Google Sheets"
+    },
+    {
+      "action": "keypress",
+      "target": "paste command",
+      "value": "cmd+v",
+      "app_context": "Google Sheets"
+    },
+    {
+      "action": "click",
+      "target": "Google Docs tab",
+      "app_context": "Chrome Browser"
+    }
+  ],
+  "patterns": {
+    "type": "for_each",
+    "variable": "next value in document and next cell position",
+    "source": "sequential values from Google Docs list and sequential cells in Google Sheets column A"
+  },
+  "stop_conditions": [
+    {
+      "type": "count",
+      "value": "5"
+    }
+  ],
+  "workflow_id": "d24b3b74-2900-4f2e-9cdd-2a8d35ac0bee",
+  "created_at": "2026-01-22T02:13:34.513293Z",
+  "source_session": "ce78e66b-d2a2-411e-af94-6f80c4c6a883"
+}

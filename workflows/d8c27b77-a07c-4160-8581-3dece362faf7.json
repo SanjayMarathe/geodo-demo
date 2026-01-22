@@ -1,0 +1,79 @@
+{
+  "name": "Copy Data from Google Docs to Google Sheets",
+  "description": "Copy numerical data from a Google Docs document and paste it into a Google Sheets spreadsheet, filling multiple cells with the value '10'",
+  "steps": [
+    {
+      "action": "switch_app",
+      "target": "Google Docs tab",
+      "app_context": "Chrome Browser"
+    },
+    {
+      "action": "click",
+      "target": "document content area with repeated '10' values",
+      "app_context": "Google Docs"
+    },
+    {
+      "action": "switch_app",
+      "target": "Google Sheets tab",
+      "app_context": "Chrome Browser"
+    },
+    {
+      "action": "click",
+      "target": "cell A1 in spreadsheet",
+      "app_context": "Google Sheets"
+    },
+    {
+      "action": "type",
+      "target": "active cell",
+      "value": "10",
+      "app_context": "Google Sheets"
+    },
+    {
+      "action": "click",
+      "target": "cell A2 in spreadsheet",
+      "app_context": "Google Sheets"
+    },
+    {
+      "action": "type",
+      "target": "active cell",
+      "value": "10",
+      "app_context": "Google Sheets"
+    },
+    {
+      "action": "click",
+      "target": "cell A3 in spreadsheet",
+      "app_context": "Google Sheets"
+    },
+    {
+      "action": "type",
+      "target": "active cell",
+      "value": "10",
+      "app_context": "Google Sheets"
+    },
+    {
+      "action": "click",
+      "target": "cell A4 in spreadsheet",
+      "app_context": "Google Sheets"
+    },
+    {
+      "action": "type",
+      "target": "active cell",
+      "value": "10",
+      "app_context": "Google Sheets"
+    }
+  ],
+  "patterns": {
+    "type": "for_each",
+    "variable": "cell position",
+    "source": "sequential cells in column A (A1, A2, A3, A4)"
+  },
+  "stop_conditions": [
+    {
+      "type": "count",
+      "value": "4"
+    }
+  ],
+  "workflow_id": "d8c27b77-a07c-4160-8581-3dece362faf7",
+  "created_at": "2026-01-22T02:07:32.479703Z",
+  "source_session": "c28d0fee-a775-45b1-a7c5-ffbb5fb89f89"
+}
