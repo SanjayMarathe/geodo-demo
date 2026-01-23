@@ -5,9 +5,11 @@
 import { app, BrowserWindow, ipcMain, globalShortcut } from 'electron';
 import * as path from 'path';
 import { PythonBridge } from './python-bridge';
+import { OIBridge, getOIBridge, OIMessage } from './oi-bridge';
 
 let mainWindow: BrowserWindow | null = null;
 let pythonBridge: PythonBridge | null = null;
+let oiBridge: OIBridge | null = null;
 
 function createWindow(): void {
   mainWindow = new BrowserWindow({
@@ -36,7 +38,7 @@ function createWindow(): void {
 }
 
 async function initialize(): Promise<void> {
-  // Start Python backend
+  // Start Python backend (for recording/analysis)
   pythonBridge = new PythonBridge();
 
   try {
@@ -44,6 +46,35 @@ async function initialize(): Promise<void> {
     console.log('Python backend started');
   } catch (error) {
     console.error('Failed to start Python backend:', error);
+  }
+
+  // Start OI sidecar (for high-performance execution)
+  oiBridge = getOIBridge();
+
+  // Forward OI messages to renderer for live updates
+  oiBridge.on('message', (msg: OIMessage) => {
+    mainWindow?.webContents.send('oi-message', msg);
+  });
+
+  oiBridge.on('stderr', (text: string) => {
+    console.error('[OI stderr]', text);
+  });
+
+  oiBridge.on('error', (err: Error) => {
+    console.error('[OI error]', err);
+    mainWindow?.webContents.send('oi-error', err.message);
+  });
+
+  oiBridge.on('exit', (code: number) => {
+    console.log(`[OI] Process exited with code ${code}`);
+    mainWindow?.webContents.send('oi-exit', code);
+  });
+
+  try {
+    await oiBridge.start();
+    console.log('OI sidecar started and ready');
+  } catch (error) {
+    console.error('Failed to start OI sidecar:', error);
   }
 
   // Register global shortcut for panic button (Cmd+Shift+Esc)
@@ -113,6 +144,71 @@ function setupIpcHandlers(): void {
     }
     return pythonBridge.executeWorkflow(workflowId, dryRun);
   });
+
+  // =========================================================================
+  // OI Bridge IPC Handlers - High-Performance Execution
+  // =========================================================================
+
+  ipcMain.handle('oi-execute', async (_, command: string) => {
+    if (!oiBridge || !oiBridge.ready) {
+      throw new Error('OI sidecar not ready');
+    }
+    return oiBridge.execute(command);
+  });
+
+  ipcMain.handle('oi-ping', async () => {
+    if (!oiBridge) {
+      return false;
+    }
+    return oiBridge.ping();
+  });
+
+  ipcMain.handle('oi-reset', async () => {
+    if (!oiBridge || !oiBridge.ready) {
+      throw new Error('OI sidecar not ready');
+    }
+    return oiBridge.reset();
+  });
+
+  ipcMain.handle('oi-status', async () => {
+    return {
+      ready: oiBridge?.ready ?? false,
+    };
+  });
+
+  // Execute a workflow using OI sidecar (high-performance path)
+  ipcMain.handle('oi-execute-workflow', async (_, workflowId: string) => {
+    if (!oiBridge || !oiBridge.ready) {
+      throw new Error('OI sidecar not ready');
+    }
+    if (!pythonBridge) {
+      throw new Error('Python backend not initialized');
+    }
+
+    // Get workflow from Python backend
+    const workflows = await pythonBridge.listWorkflows() as any[];
+    const workflow = workflows.find((w) => w.workflow_id === workflowId) as any;
+
+    if (!workflow) {
+      throw new Error('Workflow not found');
+    }
+
+    // Build command from workflow steps
+    const stepsDescription = (workflow.steps || [])
+      .map((s: any, i: number) => `${i + 1}. ${s.action}: ${s.target}${s.value ? ` (value: "${s.value}")` : ''}`)
+      .join('\n');
+
+    const command = `Execute this automation workflow step by step:
+Workflow: ${workflow.name || 'Unnamed'}
+Description: ${workflow.description || 'No description'}
+
+Steps:
+${stepsDescription}
+
+Execute each step in order. Use keyboard shortcuts whenever possible (Cmd+C, Cmd+V, Cmd+Tab, etc). Avoid mouse clicks unless absolutely necessary.`;
+
+    return oiBridge.execute(command);
+  });
 }
 
 // App lifecycle
@@ -135,6 +231,11 @@ app.on('window-all-closed', () => {
 });
 
 app.on('will-quit', async () => {
+  // Stop OI sidecar
+  if (oiBridge) {
+    await oiBridge.stop();
+  }
+
   // Stop Python backend
   if (pythonBridge) {
     await pythonBridge.stop();

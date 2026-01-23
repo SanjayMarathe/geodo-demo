@@ -1,0 +1,90 @@
+{
+  "name": "Fill Column with Copied Value",
+  "description": "Copy a value from one cell and paste it into multiple consecutive cells below in a spreadsheet column",
+  "steps": [
+    {
+      "action": "click",
+      "target": "cell A1 containing the value to copy",
+      "app_context": "Google Sheets"
+    },
+    {
+      "action": "key_combo",
+      "target": "copy shortcut",
+      "value": "cmd+c",
+      "app_context": "Google Sheets"
+    },
+    {
+      "action": "click",
+      "target": "next cell down in column (A2)",
+      "app_context": "Google Sheets"
+    },
+    {
+      "action": "key_combo",
+      "target": "paste shortcut",
+      "value": "cmd+v",
+      "app_context": "Google Sheets"
+    },
+    {
+      "action": "key_press",
+      "target": "down arrow key",
+      "value": "down",
+      "app_context": "Google Sheets"
+    },
+    {
+      "action": "key_combo",
+      "target": "paste shortcut",
+      "value": "cmd+v",
+      "app_context": "Google Sheets"
+    },
+    {
+      "action": "key_press",
+      "target": "down arrow key",
+      "value": "down",
+      "app_context": "Google Sheets"
+    },
+    {
+      "action": "key_combo",
+      "target": "paste shortcut",
+      "value": "cmd+v",
+      "app_context": "Google Sheets"
+    },
+    {
+      "action": "key_press",
+      "target": "down arrow key",
+      "value": "down",
+      "app_context": "Google Sheets"
+    },
+    {
+      "action": "key_combo",
+      "target": "paste shortcut",
+      "value": "cmd+v",
+      "app_context": "Google Sheets"
+    },
+    {
+      "action": "key_press",
+      "target": "down arrow key",
+      "value": "down",
+      "app_context": "Google Sheets"
+    },
+    {
+      "action": "key_combo",
+      "target": "paste shortcut",
+      "value": "cmd+v",
+      "app_context": "Google Sheets"
+    }
+  ],
+  "patterns": {
+    "type": "for_each",
+    "variable": "row_number",
+    "source": "sequential cell positions in column A"
+  },
+  "stop_conditions": [
+    {
+      "type": "count",
+      "value": "5 paste operations"
+    }
+  ],
+  "workflow_id": "560d3cb2-db6d-4095-a101-631754b8fc8b",
+  "created_at": "2026-01-22T03:17:36.269562Z",
+  "source_session": "21dc9878-7f48-4e9d-94b6-b3970d17341d"
+}

@@ -1,0 +1,66 @@
+{
+  "name": "LinkedIn Profile URL Collection",
+  "description": "Collect LinkedIn profile URLs from connection invitations and compile them in a Google Doc",
+  "steps": [
+    {
+      "action": "click",
+      "target": "Stop Recording button",
+      "app_context": "Electron - Geodo"
+    },
+    {
+      "action": "switch_app",
+      "target": "Chrome browser with LinkedIn",
+      "app_context": "Chrome"
+    },
+    {
+      "action": "click",
+      "target": "profile name or avatar in invitation list",
+      "app_context": "Chrome"
+    },
+    {
+      "action": "click",
+      "target": "Copy Link Address in context menu",
+      "app_context": "Chrome"
+    },
+    {
+      "action": "switch_app",
+      "target": "Google Docs",
+      "app_context": "Chrome"
+    },
+    {
+      "action": "type",
+      "target": "document text area",
+      "value": "cmd+v",
+      "app_context": "Chrome"
+    },
+    {
+      "action": "type",
+      "target": "document text area",
+      "value": "enter",
+      "app_context": "Chrome"
+    },
+    {
+      "action": "switch_app",
+      "target": "LinkedIn invitations page",
+      "app_context": "Chrome"
+    }
+  ],
+  "patterns": {
+    "type": "for_each",
+    "variable": "LinkedIn profile invitation",
+    "source": "LinkedIn invitations list"
+  },
+  "stop_conditions": [
+    {
+      "type": "element_gone",
+      "value": "no more invitations to process"
+    },
+    {
+      "type": "count",
+      "value": "desired number of profiles collected"
+    }
+  ],
+  "workflow_id": "0669434b-256c-4820-9ffc-87887990be70",
+  "created_at": "2026-01-22T03:41:19.992932Z",
+  "source_session": "e92bc8a4-d06d-4e33-9b64-6eb8d0a3ce6e"
+}

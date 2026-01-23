@@ -180,4 +180,12 @@ export class PythonBridge {
   async executeWorkflow(workflowId: string, dryRun = false): Promise<ExecuteResponse> {
     return this.request<ExecuteResponse>('POST', '/execute', { workflow_id: workflowId, dry_run: dryRun });
   }
+
+  async listWorkflows(): Promise<unknown[]> {
+    return this.request<unknown[]>('GET', '/workflows');
+  }
+
+  async getWorkflow(workflowId: string): Promise<unknown> {
+    return this.request<unknown>('GET', `/workflows/${workflowId}`);
+  }
 }
